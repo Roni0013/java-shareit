@@ -18,10 +18,7 @@ public class UserServiceImpl implements UserService {
         if (userStorage.findByEmail(userDto.getEmail()).isPresent()) {
             throw new ConflictException("Email уже используется: " + userDto.getEmail());
         }
-        User user = User.builder()
-            .name(userDto.getName())
-            .email(userDto.getEmail())
-            .build();
+        User user = UserMapper.toModel(userDto);
         User saved = userStorage.save(user);
         return UserMapper.toDto(saved);
     }
@@ -33,10 +30,10 @@ public class UserServiceImpl implements UserService {
             && userStorage.findByEmail(patchDto.getEmail()).filter(user -> !user.getId().equals(id)).isPresent()) {
             throw new ConflictException("Email уже используется: " + patchDto.getEmail());
         }
-        if (patchDto.getName() != null) {
+        if (patchDto.getName() != null && !patchDto.getName().isBlank()) {
             currentUser.setName(patchDto.getName());
         }
-        if (patchDto.getEmail() != null) {
+        if (patchDto.getEmail() != null && !patchDto.getEmail().isBlank()) {
             currentUser.setEmail(patchDto.getEmail());
         }
         userStorage.save(currentUser);

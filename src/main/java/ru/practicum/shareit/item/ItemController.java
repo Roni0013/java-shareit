@@ -9,11 +9,12 @@ import ru.practicum.shareit.item.dto.ItemPatchDto;
 
 import java.util.List;
 
+import static ru.practicum.shareit.constant.Constants.OWNER_HEADER;
+
 @RestController
 @RequestMapping("/items")
 @RequiredArgsConstructor
 public class ItemController {
-    private static final String OWNER_HEADER = "X-Sharer-User-Id";
     private final ItemService itemService;
 
     @PostMapping

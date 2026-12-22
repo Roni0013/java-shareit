@@ -20,12 +20,7 @@ public class ItemServiceImpl implements ItemService {
     @Override
     public ItemDto create(ItemDto itemDto, Integer ownerId) {
         User owner = getUserById(ownerId);
-        Item item = Item.builder()
-            .name(itemDto.getName())
-            .description(itemDto.getDescription())
-            .available(itemDto.getAvailable())
-            .owner(owner)
-            .build();
+        Item item = ItemMapper.toModel(itemDto, owner);
         return ItemMapper.toDto(itemStorage.save(item));
     }
 
@@ -35,10 +30,10 @@ public class ItemServiceImpl implements ItemService {
         if (!existsItem.getOwner().getId().equals(ownerId)) {
             throw new NotFoundException("Вещь не найдена: id=" + itemId);
         }
-        if (patchDto.getName() != null) {
+        if (patchDto.getName() != null && !patchDto.getName().isBlank()) {
             existsItem.setName(patchDto.getName());
         }
-        if (patchDto.getDescription() != null) {
+        if (patchDto.getDescription() != null && !patchDto.getDescription().isBlank()) {
             existsItem.setDescription(patchDto.getDescription());
         }
         if (patchDto.getAvailable() != null) {
@@ -61,8 +56,10 @@ public class ItemServiceImpl implements ItemService {
 
     @Override
     public List<ItemDto> search(String text) {
-        String query = text == null ? "" : text.trim();
-        return itemStorage.search(query).stream().map(ItemMapper::toDto).toList();
+        if (text == null || text.isBlank()) {
+            return List.of();
+        }
+        return itemStorage.search(text.trim()).stream().map(ItemMapper::toDto).toList();
     }
 
     private Item getItemById(Integer itemId) {
